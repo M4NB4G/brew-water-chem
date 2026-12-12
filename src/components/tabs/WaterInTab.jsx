@@ -60,9 +60,14 @@ export default function WaterInTab({ source, onChangeSource }) {
     [source]
   );
 
+  // A cleared box stays blank (not a measured 0; the calculations still read
+  // blank as 0 and the batch sheet shows "—"), and a concentration can't be
+  // negative: a negative or unreadable entry is ignored.
   function setField(field, val) {
+    if (val === '') return onChangeSource({ ...source, [field]: '' });
     const num = parseFloat(val);
-    onChangeSource({ ...source, [field]: isNaN(num) ? 0 : num });
+    if (isNaN(num) || num < 0) return;
+    onChangeSource({ ...source, [field]: num });
   }
 
   return (
@@ -121,6 +126,7 @@ export default function WaterInTab({ source, onChangeSource }) {
               value={source[key]}
               onChange={(e) => setField(key, e.target.value)}
               step={0.1}
+              min={0}
             />
           ))}
         </div>

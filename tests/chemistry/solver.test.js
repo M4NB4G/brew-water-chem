@@ -246,8 +246,10 @@ describe('solveAdditions — fully traced single-step hand-calculations', () => 
     // alkDelta = 200 - 50 = 150 → raise by 150 ppm CaCO3 with Ca(OH)2.
     // Volume: 1 gallon
     //
-    // alk_per_g_gal (lime) = 357.5 ppm CaCO3 directly (no HCO3 conversion)
-    // grams = 150 / 357.5 × 1 = 0.41958 g
+    // Lime adds Ca too, so each g/gal nets RA 357.5 − 142.9/1.4 = 255.4286
+    // (alk_as_CaCO3 357.5, Ca 142.9). RA now = 50 − 50/1.4 − 5/1.7 = 11.345;
+    // shortfall 161.345 − 11.345 = 150.
+    // grams = 150 / 255.4286 × 1 = 0.58725 g (0.41958 g before lime's Ca was counted)
     const RA = 200 - 50 / 1.4 - 5 / 1.7;
     const r = solveAdditions({
       source: { Ca: 50, Mg: 5, Na: 0, SO4: 0, Cl: 0, Alkalinity: 50, pH: 7 },
@@ -257,8 +259,8 @@ describe('solveAdditions — fully traced single-step hand-calculations', () => 
     });
     const lime = r.additions.find((a) => a.salt === 'pickling_lime');
     expect(lime).toBeDefined();
-    expect(lime.grams).toBeCloseTo(150 / 357.5, 4);
-    expect(lime.grams).toBeCloseTo(0.4196, 3);
+    expect(lime.grams).toBeCloseTo(150 / (357.5 - 142.9 / 1.4), 4);
+    expect(lime.grams).toBeCloseTo(0.58725, 4);
   });
 });
 
